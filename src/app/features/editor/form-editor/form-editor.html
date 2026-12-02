@@ -1,1 +1,132 @@
-<p>form-editor works!</p>
+<div class="editor-layout">
+  <aside class="palette-card">
+    <h2>Adicionar Campo</h2>
+    <p class="hint">Clique para inserir um novo elemento no formulário.</p>
+
+    <div class="palette-grid">
+      @for (item of fieldTypes; track item.type) {
+        <button type="button" class="palette-btn" (click)="fb.addField(item.type)">
+          <span class="type-icon">{{ item.badge }}</span>
+          <span>{{ item.label }}</span>
+        </button>
+      }
+    </div>
+
+    <hr class="divider" />
+
+    <button type="button" class="btn-reset" (click)="fb.resetDefault()">
+      Restaurar Modelo Padrão
+    </button>
+  </aside>
+
+  <section class="canvas">
+    <div class="card metadata-card">
+      <div class="field-group">
+        <label for="form-title">Título do Formulário</label>
+        <input
+          id="form-title"
+          type="text"
+          [value]="fb.schema().title"
+          (input)="onTitleChange($event)"
+          placeholder="Ex.: Cadastro de Candidato"
+        />
+      </div>
+
+      <div class="field-group">
+        <label for="form-desc">Descrição</label>
+        <textarea
+          id="form-desc"
+          rows="2"
+          [value]="fb.schema().description"
+          (input)="onDescriptionChange($event)"
+          placeholder="Breve instrução exibida no topo do formulário..."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="fields-list">
+      @for (field of fb.schema().fields; track field.id; let i = $index; let count = $count) {
+        <article class="card field-card">
+          <div class="field-card-header">
+            <span class="field-type-tag">{{ field.type | uppercase }}</span>
+
+            <div class="card-controls">
+              <button
+                type="button"
+                class="icon-btn"
+                [disabled]="i === 0"
+                (click)="fb.moveField(i, -1)"
+                title="Mover para cima"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="icon-btn"
+                [disabled]="i === count - 1"
+                (click)="fb.moveField(i, 1)"
+                title="Mover para baixo"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                class="btn-danger"
+                (click)="fb.removeField(field.id)"
+              >
+                Remover
+              </button>
+            </div>
+          </div>
+
+          <div class="field-config-grid">
+            <div class="field-group">
+              <label>Rótulo (Label)</label>
+              <input
+                type="text"
+                [value]="field.label"
+                (input)="onLabelChange(field.id, $event)"
+              />
+            </div>
+
+            @if (field.type === 'text' || field.type === 'email' || field.type === 'number') {
+              <div class="field-group">
+                <label>Placeholder</label>
+                <input
+                  type="text"
+                  [value]="field.placeholder || ''"
+                  (input)="onPlaceholderChange(field.id, $event)"
+                />
+              </div>
+            }
+
+            @if (field.type === 'select') {
+              <div class="field-group">
+                <label>Opções (separadas por vírgula)</label>
+                <input
+                  type="text"
+                  [value]="(field.options || []).join(', ')"
+                  (input)="onOptionsChange(field.id, $event)"
+                  placeholder="Opção 1, Opção 2, Opção 3"
+                />
+              </div>
+            }
+          </div>
+
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              [checked]="field.required"
+              (change)="onRequiredChange(field.id, $event)"
+            />
+            <span>Campo obrigatório</span>
+          </label>
+        </article>
+      } @empty {
+        <div class="empty-state">
+          Nenhum campo no formulário. Escolha um tipo na paleta ao lado para começar.
+        </div>
+      }
+    </div>
+  </section>
+</div>

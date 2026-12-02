@@ -1,1 +1,42 @@
-<p>navbar works!</p>
+<header class="navbar">
+  <div class="brand">
+    <span class="logo-badge">&#123; &#125;</span>
+    <div>
+      <h1>FormStudio</h1>
+      <span class="subtitle">Dynamic Form Builder</span>
+    </div>
+  </div>
+
+  <nav class="tabs" aria-label="Modos de visualização">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'editor'"
+      (click)="tabChange.emit('editor')"
+    >
+      Editar
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'preview'"
+      (click)="tabChange.emit('preview')"
+    >
+      Pré-visualizar
+    </button>
+  </nav>
+
+  <div class="actions">
+    <button type="button" class="btn-outline" (click)="openJsonModal.emit()">
+      JSON (Importar / Exportar)
+    </button>
+    <button
+      type="button"
+      class="btn-icon"
+      (click)="themeService.toggleTheme()"
+      [title]="themeService.theme() === 'dark' ? 'Mudar para tema claro' : 'Mudar para tema escuro'"
+    >
+      {{ themeService.theme() === 'dark' ? '☀️ Claro' : '🌙 Escuro' }}
+    </button>
+  </div>
+</header>
