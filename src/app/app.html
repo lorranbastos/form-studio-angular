@@ -11,3 +11,7 @@
     <app-form-preview />
   }
 </main>
+
+@if (isJsonModalOpen()) {
+  <app-json-modal (closeModal)="isJsonModalOpen.set(false)" />
+}

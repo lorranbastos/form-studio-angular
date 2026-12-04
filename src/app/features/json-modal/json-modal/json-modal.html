@@ -1,1 +1,83 @@
-<p>json-modal works!</p>
+<div class="modal-backdrop" (click)="onBackdropClick($event)">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <header class="modal-header">
+      <div>
+        <h2 id="json-modal-title">Esquema JSON do Formulário</h2>
+        <p class="modal-subtitle">Exporte a estrutura atual ou importe um arquivo para montar a interface.</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeModal.emit()" aria-label="Fechar modal">
+        ✕
+      </button>
+    </header>
+
+    <div class="modal-tabs">
+      <button
+        type="button"
+        class="modal-tab"
+        [class.active]="mode() === 'export'"
+        (click)="switchMode('export')"
+      >
+        Exportar JSON
+      </button>
+      <button
+        type="button"
+        class="modal-tab"
+        [class.active]="mode() === 'import'"
+        (click)="switchMode('import')"
+      >
+        Importar JSON
+      </button>
+    </div>
+
+    @if (mode() === 'export') {
+      <div class="modal-body">
+        <textarea
+          class="code-area"
+          rows="13"
+          readonly
+          [value]="fb.exportJson()"
+        ></textarea>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="downloadJson()">
+            ⬇ Baixar .json
+          </button>
+          <button type="button" class="btn-primary" (click)="copyJson()">
+            {{ copied() ? '✔ Copiado!' : 'Copiar JSON' }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="modal-body">
+        <div class="file-upload-row">
+          <label class="file-btn">
+            📂 Carregar arquivo .json
+            <input type="file" accept=".json,application/json" (change)="onFileSelected($event)" hidden />
+          </label>
+          <span class="file-hint">ou cole o conteúdo abaixo:</span>
+        </div>
+
+        <textarea
+          class="code-area"
+          rows="11"
+          [value]="importText()"
+          (input)="onImportInput($event)"
+          placeholder='{"title": "Meu Formulário", "description": "", "fields": [...]}'
+        ></textarea>
+
+        @if (errorMessage(); as error) {
+          <p class="error-banner">{{ error }}</p>
+        }
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" (click)="closeModal.emit()">
+            Cancelar
+          </button>
+          <button type="button" class="btn-primary" (click)="applyImport()">
+            Montar Formulário
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
