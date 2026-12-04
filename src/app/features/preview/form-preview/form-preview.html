@@ -1,1 +1,98 @@
-<p>form-preview works!</p>
+<div class="preview-wrapper">
+  <section class="preview-card">
+    <header class="preview-header">
+      <h2>{{ fb.schema().title || 'Formulário sem título' }}</h2>
+      @if (fb.schema().description) {
+        <p>{{ fb.schema().description }}</p>
+      }
+    </header>
+
+    @if (fb.schema().fields.length > 0) {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="preview-form" novalidate>
+        @for (field of fb.schema().fields; track field.id) {
+          <div class="form-field">
+            @if (field.type !== 'checkbox') {
+              <label [for]="field.id">
+                {{ field.label }}
+                @if (field.required) {
+                  <span class="required-mark">*</span>
+                }
+              </label>
+            }
+
+            @switch (field.type) {
+              @case ('select') {
+                <select
+                  [id]="field.id"
+                  [formControlName]="field.id"
+                  [class.invalid]="getErrorMessage(field)"
+                >
+                  <option value="" disabled>Selecione uma opção...</option>
+                  @for (opt of field.options || []; track $index) {
+                    <option [value]="opt">{{ opt }}</option>
+                  }
+                </select>
+              }
+
+              @case ('checkbox') {
+                <label class="checkbox-label">
+                  <input
+                    type="checkbox"
+                    [id]="field.id"
+                    [formControlName]="field.id"
+                  />
+                  <span>
+                    {{ field.label }}
+                    @if (field.required) {
+                      <span class="required-mark">*</span>
+                    }
+                  </span>
+                </label>
+              }
+
+              @default {
+                <input
+                  [id]="field.id"
+                  [type]="field.type"
+                  [formControlName]="field.id"
+                  [placeholder]="field.placeholder || ''"
+                  [class.invalid]="getErrorMessage(field)"
+                />
+              }
+            }
+
+            @if (getErrorMessage(field); as error) {
+              <span class="error-text">{{ error }}</span>
+            }
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" (click)="onReset()">
+            Limpar
+          </button>
+          <button type="submit" class="btn-primary">
+            Enviar Respostas
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="empty-preview">
+        Este formulário ainda não possui campos. Volte para a aba <strong>Editar</strong> para adicionar elementos.
+      </p>
+    }
+  </section>
+
+  @if (submittedData(); as payload) {
+    <section class="result-card">
+      <div class="result-header">
+        <span class="status-badge">✔ Submissão validada</span>
+        <button type="button" class="btn-close" (click)="submittedData.set(null)">
+          Fechar
+        </button>
+      </div>
+      <p class="result-hint">Dados capturados pelo Reactive Form:</p>
+      <pre class="json-output">{{ payload | json }}</pre>
+    </section>
+  }
+</div>
